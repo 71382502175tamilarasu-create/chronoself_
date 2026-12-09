@@ -31954,14 +31954,29 @@ var BarChart = generateCategoricalChart({
 
 // src/api/client.js
 var BASE = "/api";
-async function req(path2, options = {}) {
-  const res = await fetch(`${BASE}${path2}`, {
+var FALLBACK_API = "http://127.0.0.1:8000/api";
+async function doFetch(base, path2, options) {
+  return fetch(`${base}${path2}`, {
     headers: { "Content-Type": "application/json", ...options.headers || {} },
     ...options
   });
+}
+async function req(path2, options = {}) {
+  let res;
+  try {
+    res = await doFetch(BASE, path2, options);
+  } catch {
+    res = await doFetch(FALLBACK_API, path2, options);
+  }
+  const ct = res.headers.get("content-type") || "";
+  if (res.status === 404 && !ct.includes("application/json") && typeof window !== "undefined" && window.location.port !== "8000") {
+    res = await doFetch(FALLBACK_API, path2, options);
+  }
   if (!res.ok) {
     const err = await res.json().catch(() => ({ detail: res.statusText }));
-    throw new Error(err.detail || `Request failed (${res.status})`);
+    throw new Error(
+      err.detail || `Request failed (${res.status}). Ensure ChronoSelf server is running at http://127.0.0.1:8000/app/.`
+    );
   }
   return res.json();
 }

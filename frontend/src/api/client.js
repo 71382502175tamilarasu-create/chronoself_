@@ -1,13 +1,37 @@
 const BASE = "/api";
+const FALLBACK_API = "http://127.0.0.1:8000/api";
 
-async function req(path, options = {}) {
-  const res = await fetch(`${BASE}${path}`, {
+async function doFetch(base, path, options) {
+  return fetch(`${base}${path}`, {
     headers: { "Content-Type": "application/json", ...(options.headers || {}) },
     ...options,
   });
+}
+
+async function req(path, options = {}) {
+  let res;
+  try {
+    res = await doFetch(BASE, path, options);
+  } catch {
+    res = await doFetch(FALLBACK_API, path, options);
+  }
+
+  const ct = res.headers.get("content-type") || "";
+  if (
+    res.status === 404 &&
+    !ct.includes("application/json") &&
+    typeof window !== "undefined" &&
+    window.location.port !== "8000"
+  ) {
+    res = await doFetch(FALLBACK_API, path, options);
+  }
+
   if (!res.ok) {
     const err = await res.json().catch(() => ({ detail: res.statusText }));
-    throw new Error(err.detail || `Request failed (${res.status})`);
+    throw new Error(
+      err.detail ||
+        `Request failed (${res.status}). Ensure ChronoSelf server is running at http://127.0.0.1:8000/app/.`
+    );
   }
   return res.json();
 }
