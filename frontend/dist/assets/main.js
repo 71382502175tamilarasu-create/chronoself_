@@ -11952,7 +11952,7 @@ var require_eventemitter3 = __commonJS({
 
 // src/main.jsx
 var import_react39 = __toESM(require_react(), 1);
-var import_client3 = __toESM(require_client(), 1);
+var import_client4 = __toESM(require_client(), 1);
 
 // src/App.jsx
 var import_react38 = __toESM(require_react(), 1);
@@ -31954,7 +31954,47 @@ var BarChart = generateCategoricalChart({
 
 // src/api/client.js
 var BASE = "/api";
+var API_OVERRIDE_KEY = "chronoself_api_base";
+function normalizeApiBase(raw) {
+  const cleaned = String(raw || "").trim().replace(/\/+$/, "");
+  if (!cleaned) return "";
+  return cleaned.endsWith("/api") ? cleaned : `${cleaned}/api`;
+}
+function getConfiguredApiBase() {
+  if (typeof window !== "undefined") {
+    try {
+      const param = new URLSearchParams(window.location.search).get("api");
+      if (param) {
+        const norm = normalizeApiBase(param);
+        localStorage.setItem(API_OVERRIDE_KEY, norm);
+        return norm;
+      }
+      const saved = localStorage.getItem(API_OVERRIDE_KEY);
+      if (saved) return normalizeApiBase(saved);
+    } catch {
+    }
+  }
+  const baked = typeof process !== "undefined" && process.env && "" ? normalizeApiBase("") : "";
+  return baked;
+}
+function setConfiguredApiBase(url) {
+  if (typeof window === "undefined") return "";
+  const norm = normalizeApiBase(url);
+  try {
+    if (norm) localStorage.setItem(API_OVERRIDE_KEY, norm);
+    else localStorage.removeItem(API_OVERRIDE_KEY);
+  } catch {
+  }
+  return norm;
+}
+function isRemoteStaticHost() {
+  if (typeof window === "undefined") return false;
+  const h = window.location.hostname || "";
+  return h !== "127.0.0.1" && h !== "localhost" && window.location.port !== "8000" && window.location.port !== "5173";
+}
 function getFallbackApi() {
+  const override = getConfiguredApiBase();
+  if (override) return override;
   if (typeof window === "undefined") return "http://127.0.0.1:8000/api";
   const proto = window.location.protocol === "https:" ? "https:" : "http:";
   const host = window.location.protocol === "file:" || !window.location.hostname ? "127.0.0.1" : window.location.hostname;
@@ -31967,41 +32007,52 @@ async function doFetch(base, path2, options) {
   });
 }
 async function req(path2, options = {}) {
+  const overrideBase = getConfiguredApiBase();
   const isFileOrigin = typeof window !== "undefined" && window.location.protocol === "file:";
-  const isPort8000 = typeof window !== "undefined" && window.location.port === "8000";
+  const isLocalBackendPort = typeof window !== "undefined" && (window.location.port === "8000" || window.location.port === "5173");
+  const primaryBase = overrideBase || (isFileOrigin ? getFallbackApi() : BASE);
   const fallbackBase = getFallbackApi();
   let res;
   try {
-    res = isFileOrigin ? await doFetch(fallbackBase, path2, options) : await doFetch(BASE, path2, options);
+    res = await doFetch(primaryBase, path2, options);
   } catch (primaryErr) {
-    if (!isFileOrigin && !isPort8000) {
+    if (!overrideBase && !isFileOrigin && !isLocalBackendPort && !isRemoteStaticHost()) {
       try {
         res = await doFetch(fallbackBase, path2, options);
       } catch {
         throw new Error(
-          `Cannot reach ChronoSelf backend at ${fallbackBase}. Start the server with run_project.ps1 (or uvicorn on port 8000) and open http://127.0.0.1:8000/app/.`
+          `Cannot reach ChronoSelf backend at ${fallbackBase}. Start the server with run_project.ps1 or configure Backend API URL.`
         );
       }
+    } else if (isRemoteStaticHost() && !overrideBase) {
+      throw new Error(
+        "No PyTorch backend server connected. Set your FastAPI Backend URL below (e.g. Render, Railway, or Cloudflare Tunnel) or run locally via run_project.ps1."
+      );
     } else {
       throw new Error(
-        `Cannot reach ChronoSelf backend (${primaryErr?.message || "network error"}). Ensure the FastAPI server is running on port 8000.`
+        `Cannot reach ChronoSelf backend at ${primaryBase} (${primaryErr?.message || "network error"}).`
       );
     }
   }
   const ct = res.headers.get("content-type") || "";
-  if (res.status === 404 && !ct.includes("application/json") && !isPort8000) {
+  if ((res.status === 404 || res.ok && !ct.includes("application/json")) && !isLocalBackendPort && !overrideBase) {
+    if (isRemoteStaticHost()) {
+      throw new Error(
+        "ChronoSelf PyTorch/FastAPI backend is not hosted on Vercel serverless functions. Enter your hosted FastAPI Backend URL under Backend Connection below."
+      );
+    }
     try {
       res = await doFetch(fallbackBase, path2, options);
     } catch {
       throw new Error(
-        `Static page found without ChronoSelf API (/api returned 404 and ${fallbackBase} is offline). Run run_project.ps1 and open http://127.0.0.1:8000/app/.`
+        `Static page found without ChronoSelf API (/api unreachable and ${fallbackBase} offline). Run run_project.ps1 and open http://127.0.0.1:8000/app/.`
       );
     }
   }
   if (!res.ok) {
     const err = await res.json().catch(() => ({ detail: res.statusText }));
     throw new Error(
-      err.detail || `Request failed (${res.status}). Ensure ChronoSelf server is running at http://127.0.0.1:8000/app/.`
+      err.detail || `Request failed (${res.status}). Ensure ChronoSelf backend is reachable.`
     );
   }
   return res.json();
@@ -32381,6 +32432,9 @@ function LoginPage({ initialUserId = "aruba_r1", onLogin, loading, error }) {
   const [roleLabel, setRoleLabel] = (0, import_react37.useState)("Researcher / Student");
   const [consent, setConsent] = (0, import_react37.useState)(true);
   const [localError, setLocalError] = (0, import_react37.useState)("");
+  const [showApiBox, setShowApiBox] = (0, import_react37.useState)(() => isRemoteStaticHost());
+  const [apiInput, setApiInput] = (0, import_react37.useState)(() => getConfiguredApiBase());
+  const [apiSavedMsg, setApiSavedMsg] = (0, import_react37.useState)("");
   function handleSubmit(e) {
     e.preventDefault();
     const cleaned = userId.trim();
@@ -32467,7 +32521,38 @@ function LoginPage({ initialUserId = "aruba_r1", onLogin, loading, error }) {
       style: { width: "100%", padding: "12px 16px", fontSize: "0.95rem" }
     },
     loading ? "Signing In & Loading Workspace..." : "Sign In to ChronoSelf"
-  )))));
+  )), /* @__PURE__ */ import_react37.default.createElement("div", { style: { marginTop: 14, borderTop: "1px solid #bae6fd", paddingTop: 10 } }, /* @__PURE__ */ import_react37.default.createElement(
+    "button",
+    {
+      type: "button",
+      className: "btn secondary sm",
+      onClick: () => setShowApiBox((prev) => !prev)
+    },
+    showApiBox ? "Hide Backend Connection" : "Backend Server URL (Remote / Vercel)"
+  ), showApiBox && /* @__PURE__ */ import_react37.default.createElement("div", { className: "subcard", style: { marginTop: 10 } }, /* @__PURE__ */ import_react37.default.createElement("div", { className: "field-label", style: { marginBottom: 6 } }, "FastAPI Backend URL"), /* @__PURE__ */ import_react37.default.createElement("div", { className: "row" }, /* @__PURE__ */ import_react37.default.createElement(
+    "input",
+    {
+      value: apiInput,
+      onChange: (e) => {
+        setApiInput(e.target.value);
+        setApiSavedMsg("");
+      },
+      placeholder: "https://your-chronoself-backend.onrender.com",
+      style: { flex: 1 }
+    }
+  ), /* @__PURE__ */ import_react37.default.createElement(
+    "button",
+    {
+      type: "button",
+      className: "btn sm",
+      onClick: () => {
+        const saved = setConfiguredApiBase(apiInput);
+        setApiInput(saved);
+        setApiSavedMsg(saved ? `Using ${saved}` : "Reset to same-origin /api");
+      }
+    },
+    "Save URL"
+  )), /* @__PURE__ */ import_react37.default.createElement("div", { className: "subtitle", style: { marginTop: 6, marginBottom: 0 } }, apiSavedMsg || "Required when hosting frontend on Vercel without local Python. Host backend via Dockerfile (Render / Railway / HF Spaces / Cloudflare Tunnel)."))))));
 }
 
 // src/App.jsx
@@ -33001,7 +33086,7 @@ function App() {
 }
 
 // src/main.jsx
-(0, import_client3.createRoot)(document.getElementById("root")).render(
+(0, import_client4.createRoot)(document.getElementById("root")).render(
   /* @__PURE__ */ import_react39.default.createElement(import_react39.default.StrictMode, null, /* @__PURE__ */ import_react39.default.createElement(App, null))
 );
 /*! Bundled license information:

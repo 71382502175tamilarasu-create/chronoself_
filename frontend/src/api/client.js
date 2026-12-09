@@ -1,6 +1,55 @@
 const BASE = "/api";
+const API_OVERRIDE_KEY = "chronoself_api_base";
+
+function normalizeApiBase(raw) {
+  const cleaned = String(raw || "").trim().replace(/\/+$/, "");
+  if (!cleaned) return "";
+  return cleaned.endsWith("/api") ? cleaned : `${cleaned}/api`;
+}
+
+export function getConfiguredApiBase() {
+  if (typeof window !== "undefined") {
+    try {
+      const param = new URLSearchParams(window.location.search).get("api");
+      if (param) {
+        const norm = normalizeApiBase(param);
+        localStorage.setItem(API_OVERRIDE_KEY, norm);
+        return norm;
+      }
+      const saved = localStorage.getItem(API_OVERRIDE_KEY);
+      if (saved) return normalizeApiBase(saved);
+    } catch {
+      // ignore storage errors
+    }
+  }
+  const baked =
+    typeof process !== "undefined" && process.env && process.env.CHRONOSELF_API_BASE
+      ? normalizeApiBase(process.env.CHRONOSELF_API_BASE)
+      : "";
+  return baked;
+}
+
+export function setConfiguredApiBase(url) {
+  if (typeof window === "undefined") return "";
+  const norm = normalizeApiBase(url);
+  try {
+    if (norm) localStorage.setItem(API_OVERRIDE_KEY, norm);
+    else localStorage.removeItem(API_OVERRIDE_KEY);
+  } catch {
+    // ignore storage errors
+  }
+  return norm;
+}
+
+export function isRemoteStaticHost() {
+  if (typeof window === "undefined") return false;
+  const h = window.location.hostname || "";
+  return h !== "127.0.0.1" && h !== "localhost" && window.location.port !== "8000" && window.location.port !== "5173";
+}
 
 function getFallbackApi() {
+  const override = getConfiguredApiBase();
+  if (override) return override;
   if (typeof window === "undefined") return "http://127.0.0.1:8000/api";
   const proto = window.location.protocol === "https:" ? "https:" : "http:";
   const host =
@@ -18,36 +67,49 @@ async function doFetch(base, path, options) {
 }
 
 async function req(path, options = {}) {
+  const overrideBase = getConfiguredApiBase();
   const isFileOrigin = typeof window !== "undefined" && window.location.protocol === "file:";
-  const isPort8000 = typeof window !== "undefined" && window.location.port === "8000";
+  const isLocalBackendPort =
+    typeof window !== "undefined" &&
+    (window.location.port === "8000" || window.location.port === "5173");
+  const primaryBase = overrideBase || (isFileOrigin ? getFallbackApi() : BASE);
   const fallbackBase = getFallbackApi();
 
   let res;
   try {
-    res = isFileOrigin ? await doFetch(fallbackBase, path, options) : await doFetch(BASE, path, options);
+    res = await doFetch(primaryBase, path, options);
   } catch (primaryErr) {
-    if (!isFileOrigin && !isPort8000) {
+    if (!overrideBase && !isFileOrigin && !isLocalBackendPort && !isRemoteStaticHost()) {
       try {
         res = await doFetch(fallbackBase, path, options);
       } catch {
         throw new Error(
-          `Cannot reach ChronoSelf backend at ${fallbackBase}. Start the server with run_project.ps1 (or uvicorn on port 8000) and open http://127.0.0.1:8000/app/.`
+          `Cannot reach ChronoSelf backend at ${fallbackBase}. Start the server with run_project.ps1 or configure Backend API URL.`
         );
       }
+    } else if (isRemoteStaticHost() && !overrideBase) {
+      throw new Error(
+        "No PyTorch backend server connected. Set your FastAPI Backend URL below (e.g. Render, Railway, or Cloudflare Tunnel) or run locally via run_project.ps1."
+      );
     } else {
       throw new Error(
-        `Cannot reach ChronoSelf backend (${primaryErr?.message || "network error"}). Ensure the FastAPI server is running on port 8000.`
+        `Cannot reach ChronoSelf backend at ${primaryBase} (${primaryErr?.message || "network error"}).`
       );
     }
   }
 
   const ct = res.headers.get("content-type") || "";
-  if (res.status === 404 && !ct.includes("application/json") && !isPort8000) {
+  if ((res.status === 404 || (res.ok && !ct.includes("application/json"))) && !isLocalBackendPort && !overrideBase) {
+    if (isRemoteStaticHost()) {
+      throw new Error(
+        "ChronoSelf PyTorch/FastAPI backend is not hosted on Vercel serverless functions. Enter your hosted FastAPI Backend URL under Backend Connection below."
+      );
+    }
     try {
       res = await doFetch(fallbackBase, path, options);
     } catch {
       throw new Error(
-        `Static page found without ChronoSelf API (/api returned 404 and ${fallbackBase} is offline). Run run_project.ps1 and open http://127.0.0.1:8000/app/.`
+        `Static page found without ChronoSelf API (/api unreachable and ${fallbackBase} offline). Run run_project.ps1 and open http://127.0.0.1:8000/app/.`
       );
     }
   }
@@ -56,7 +118,7 @@ async function req(path, options = {}) {
     const err = await res.json().catch(() => ({ detail: res.statusText }));
     throw new Error(
       err.detail ||
-        `Request failed (${res.status}). Ensure ChronoSelf server is running at http://127.0.0.1:8000/app/.`
+        `Request failed (${res.status}). Ensure ChronoSelf backend is reachable.`
     );
   }
   return res.json();

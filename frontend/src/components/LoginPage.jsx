@@ -1,10 +1,14 @@
 import React, { useState } from "react";
+import { getConfiguredApiBase, isRemoteStaticHost, setConfiguredApiBase } from "../api/client";
 
 export default function LoginPage({ initialUserId = "aruba_r1", onLogin, loading, error }) {
   const [userId, setUserId] = useState(initialUserId);
   const [roleLabel, setRoleLabel] = useState("Researcher / Student");
   const [consent, setConsent] = useState(true);
   const [localError, setLocalError] = useState("");
+  const [showApiBox, setShowApiBox] = useState(() => isRemoteStaticHost());
+  const [apiInput, setApiInput] = useState(() => getConfiguredApiBase());
+  const [apiSavedMsg, setApiSavedMsg] = useState("");
 
   function handleSubmit(e) {
     e.preventDefault();
@@ -133,6 +137,49 @@ export default function LoginPage({ initialUserId = "aruba_r1", onLogin, loading
               {loading ? "Signing In & Loading Workspace..." : "Sign In to ChronoSelf"}
             </button>
           </form>
+
+          <div style={{ marginTop: 14, borderTop: "1px solid #bae6fd", paddingTop: 10 }}>
+            <button
+              type="button"
+              className="btn secondary sm"
+              onClick={() => setShowApiBox((prev) => !prev)}
+            >
+              {showApiBox ? "Hide Backend Connection" : "Backend Server URL (Remote / Vercel)"}
+            </button>
+            {showApiBox && (
+              <div className="subcard" style={{ marginTop: 10 }}>
+                <div className="field-label" style={{ marginBottom: 6 }}>
+                  FastAPI Backend URL
+                </div>
+                <div className="row">
+                  <input
+                    value={apiInput}
+                    onChange={(e) => {
+                      setApiInput(e.target.value);
+                      setApiSavedMsg("");
+                    }}
+                    placeholder="https://your-chronoself-backend.onrender.com"
+                    style={{ flex: 1 }}
+                  />
+                  <button
+                    type="button"
+                    className="btn sm"
+                    onClick={() => {
+                      const saved = setConfiguredApiBase(apiInput);
+                      setApiInput(saved);
+                      setApiSavedMsg(saved ? `Using ${saved}` : "Reset to same-origin /api");
+                    }}
+                  >
+                    Save URL
+                  </button>
+                </div>
+                <div className="subtitle" style={{ marginTop: 6, marginBottom: 0 }}>
+                  {apiSavedMsg ||
+                    "Required when hosting frontend on Vercel without local Python. Host backend via Dockerfile (Render / Railway / HF Spaces / Cloudflare Tunnel)."}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>

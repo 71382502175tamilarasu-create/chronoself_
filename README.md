@@ -4,7 +4,7 @@ ChronoSelf learns hourly, daily, and weekly human behavioural patterns using a *
 
 ## Quick Start (Fresh Clone / Multi-User)
 
-> **Important:** ChronoSelf's UI communicates directly with the local Python/PyTorch FastAPI backend (`/api/*`). Always open the app through the running FastAPI server (`http://127.0.0.1:8000/app/` or `http://<host-ip>:8000/app/`), not by double-clicking `index.html` or hosting static files without the backend.
+> **Important:** ChronoSelf's UI communicates directly with the Python/PyTorch FastAPI backend (`/api/*`). Locally or on LAN, open it through the FastAPI server (`http://127.0.0.1:8000/app/` or `http://<host-ip>:8000/app/`).
 
 ### Windows One-Command Launch (Auto-creates `.venv` if missing)
 
@@ -33,15 +33,12 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m uvicorn chronoself.api.main:app --app-dir src --host 0.0.0.0 --port 8000
 ```
 
-Open **http://127.0.0.1:8000/app/** locally (or `http://<your-lan-ip>:8000/app/` for other devices on the same network). Note that a fresh clone starts with an empty SQLite database; sign in as `demo_user` (or any profile ID), ingest downloaded CASAS files or log activities in **Dataset & Activity Lab**, and click **Train Three-Clock Model**.
+Open **http://127.0.0.1:8000/app/** locally (or `http://<your-lan-ip>:8000/app/` for other devices on the same network). A fresh clone starts with an empty SQLite database; sign in as `demo_user`, ingest downloaded CASAS files or log activities in **Dataset & Activity Lab**, and click **Train Three-Clock Model**.
 
-## Frontend Development (Optional — prebuilt `frontend/dist/` is included)
+## Cloud Deployment (Vercel Frontend + Container Backend)
 
-```powershell
-cd frontend
-npm install
-npm run build   # or `npm run dev` on port 5173 (proxies /api -> 127.0.0.1:8000)
-```
+1. **Frontend on Vercel:** Included `vercel.json` builds `frontend/` via `npm run build` and deploys `frontend/dist/`. Set optional Vercel build environment variable `VITE_API_BASE` to your hosted backend URL (or enter it under **Backend Server URL** on the Login screen).
+2. **Backend (FastAPI + PyTorch + SQLite):** PyTorch exceeds Vercel's 250 MB serverless bundle limit, so deploy the included `Dockerfile` on a container host (**Render**, **Railway**, **Fly.io**, or **Hugging Face Spaces**) — or expose your local port `8000` temporarily using a **Cloudflare Tunnel** (`cloudflared tunnel --url http://127.0.0.1:8000`) — then paste that HTTPS URL into the Vercel app's **Backend Server URL**.
 
 ## Ethics & Limitations
 - Uses anonymised/consented public datasets (`CASAS` CC BY 4.0, `ExtraSensory`, `StudentLife` sensing-only) and strictly avoids inferring medical or sensitive traits.

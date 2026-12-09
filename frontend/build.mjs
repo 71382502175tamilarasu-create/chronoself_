@@ -6,6 +6,10 @@ const outDir = path.resolve("dist");
 const assetsDir = path.join(outDir, "assets");
 fs.mkdirSync(assetsDir, { recursive: true });
 
+const buildApiBase = JSON.stringify(
+  process.env.VITE_API_BASE || process.env.CHRONOSELF_API_BASE || ""
+);
+
 await esbuild.build({
   entryPoints: ["src/main.jsx"],
   bundle: true,
@@ -16,6 +20,7 @@ await esbuild.build({
   entryNames: "main",
   define: {
     "process.env.NODE_ENV": '"production"',
+    "process.env.CHRONOSELF_API_BASE": buildApiBase,
   },
 });
 
