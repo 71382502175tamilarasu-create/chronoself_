@@ -1,0 +1,299 @@
+{
+  "data_source": "synthetic_demo_only",
+  "event_count": 215,
+  "vocab_size": 10,
+  "calibrated_temperature": 0.5,
+  "model_comparison": [
+    {
+      "model_name": "baseline_same_time_yesterday",
+      "accuracy": 0.0,
+      "macro_f1": 0.0,
+      "start_mae_minutes": 71.5156,
+      "duration_mae_minutes": 132.75,
+      "ece": 0.5297,
+      "brier_score": 1.2345,
+      "sample_count": 32
+    },
+    {
+      "model_name": "baseline_time_slot_mode",
+      "accuracy": 0.25,
+      "macro_f1": 0.1276,
+      "start_mae_minutes": 91.1406,
+      "duration_mae_minutes": 132.5312,
+      "ece": 0.3379,
+      "brier_score": 1.0073,
+      "sample_count": 32
+    },
+    {
+      "model_name": "lstm",
+      "accuracy": 0.8438,
+      "macro_f1": 0.8667,
+      "start_mae_minutes": 61.0232,
+      "duration_mae_minutes": 63.9529,
+      "ece": 0.2725,
+      "brier_score": 0.351,
+      "sample_count": 32
+    },
+    {
+      "model_name": "gru",
+      "accuracy": 0.8438,
+      "macro_f1": 0.8667,
+      "start_mae_minutes": 52.1384,
+      "duration_mae_minutes": 83.151,
+      "ece": 0.2587,
+      "brier_score": 0.3844,
+      "sample_count": 32
+    },
+    {
+      "model_name": "tcn",
+      "accuracy": 0.75,
+      "macro_f1": 0.7436,
+      "start_mae_minutes": 76.5129,
+      "duration_mae_minutes": 71.3006,
+      "ece": 0.2103,
+      "brier_score": 0.4575,
+      "sample_count": 32
+    },
+    {
+      "model_name": "transformer",
+      "accuracy": 0.7812,
+      "macro_f1": 0.8128,
+      "start_mae_minutes": 56.1952,
+      "duration_mae_minutes": 81.1648,
+      "ece": 0.2173,
+      "brier_score": 0.3874,
+      "sample_count": 32
+    },
+    {
+      "model_name": "three_clock",
+      "accuracy": 0.7812,
+      "macro_f1": 0.7482,
+      "start_mae_minutes": 67.398,
+      "duration_mae_minutes": 92.0554,
+      "ece": 0.244,
+      "brier_score": 0.4253,
+      "sample_count": 32
+    }
+  ],
+  "three_clock_ablation": [
+    {
+      "model_name": "ablation_hourly_only",
+      "accuracy": 0.7812,
+      "macro_f1": 0.75,
+      "start_mae_minutes": 63.2526,
+      "duration_mae_minutes": 76.7584,
+      "ece": 0.2152,
+      "brier_score": 0.4404,
+      "sample_count": 32
+    },
+    {
+      "model_name": "ablation_daily_only",
+      "accuracy": 0.6562,
+      "macro_f1": 0.5312,
+      "start_mae_minutes": 52.2339,
+      "duration_mae_minutes": 76.5788,
+      "ece": 0.2548,
+      "brier_score": 0.5154,
+      "sample_count": 32
+    },
+    {
+      "model_name": "ablation_weekly_only",
+      "accuracy": 0.4062,
+      "macro_f1": 0.2267,
+      "start_mae_minutes": 63.3626,
+      "duration_mae_minutes": 74.9908,
+      "ece": 0.3132,
+      "brier_score": 0.7981,
+      "sample_count": 32
+    },
+    {
+      "model_name": "ablation_hourly_daily",
+      "accuracy": 0.7812,
+      "macro_f1": 0.75,
+      "start_mae_minutes": 59.1142,
+      "duration_mae_minutes": 81.1729,
+      "ece": 0.2662,
+      "brier_score": 0.455,
+      "sample_count": 32
+    },
+    {
+      "model_name": "ablation_hourly_weekly",
+      "accuracy": 0.7812,
+      "macro_f1": 0.75,
+      "start_mae_minutes": 63.3599,
+      "duration_mae_minutes": 73.3207,
+      "ece": 0.2103,
+      "brier_score": 0.4307,
+      "sample_count": 32
+    },
+    {
+      "model_name": "ablation_daily_weekly",
+      "accuracy": 0.625,
+      "macro_f1": 0.5333,
+      "start_mae_minutes": 64.0672,
+      "duration_mae_minutes": 71.7379,
+      "ece": 0.2539,
+      "brier_score": 0.6161,
+      "sample_count": 32
+    },
+    {
+      "model_name": "ablation_full_three_clock",
+      "accuracy": 0.7812,
+      "macro_f1": 0.75,
+      "start_mae_minutes": 61.2603,
+      "duration_mae_minutes": 75.3658,
+      "ece": 0.2487,
+      "brier_score": 0.4324,
+      "sample_count": 32
+    }
+  ],
+  "selective_risk_coverage": [
+    {
+      "threshold": 0.3,
+      "coverage": 1.0,
+      "selective_accuracy": 0.7812,
+      "abstained_fraction": 0.0
+    },
+    {
+      "threshold": 0.4,
+      "coverage": 1.0,
+      "selective_accuracy": 0.7812,
+      "abstained_fraction": 0.0
+    },
+    {
+      "threshold": 0.5,
+      "coverage": 1.0,
+      "selective_accuracy": 0.7812,
+      "abstained_fraction": 0.0
+    },
+    {
+      "threshold": 0.6,
+      "coverage": 1.0,
+      "selective_accuracy": 0.7812,
+      "abstained_fraction": 0.0
+    },
+    {
+      "threshold": 0.7,
+      "coverage": 0.9375,
+      "selective_accuracy": 0.7667,
+      "abstained_fraction": 0.0625
+    },
+    {
+      "threshold": 0.8,
+      "coverage": 0.9062,
+      "selective_accuracy": 0.7586,
+      "abstained_fraction": 0.0938
+    }
+  ],
+  "missing_data_experiment": [
+    {
+      "model_name": "missing_0pct",
+      "accuracy": 0.7812,
+      "macro_f1": 0.75,
+      "start_mae_minutes": 61.2603,
+      "duration_mae_minutes": 75.3658,
+      "ece": 0.2415,
+      "brier_score": 0.442,
+      "sample_count": 32,
+      "dropout_rate": 0.0,
+      "mean_trust_adjusted_confidence": 0.9506
+    },
+    {
+      "model_name": "missing_25pct",
+      "accuracy": 0.7812,
+      "macro_f1": 0.75,
+      "start_mae_minutes": 59.7522,
+      "duration_mae_minutes": 75.5714,
+      "ece": 0.2401,
+      "brier_score": 0.4414,
+      "sample_count": 32,
+      "dropout_rate": 0.25,
+      "mean_trust_adjusted_confidence": 0.8286
+    },
+    {
+      "model_name": "missing_50pct",
+      "accuracy": 0.7812,
+      "macro_f1": 0.75,
+      "start_mae_minutes": 62.5279,
+      "duration_mae_minutes": 75.6458,
+      "ece": 0.2283,
+      "brier_score": 0.4409,
+      "sample_count": 32,
+      "dropout_rate": 0.5,
+      "mean_trust_adjusted_confidence": 0.7052
+    }
+  ],
+  "drift_status": "sustained_drift",
+  "drift_points_count": 22,
+  "routine_recovery_error": {
+    "mean_recovery_timing_mae_minutes": 26.42,
+    "evaluated_events": 12
+  },
+  "prediction_update_latency": {
+    "mean_update_latency_ms": 63.55,
+    "max_update_latency_ms": 64.71,
+    "triggers_evaluated": 3
+  },
+  "unknown_activity_detection": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support_true_unknown": 5
+  },
+  "disruption_split_comparison": {
+    "before": {
+      "model_name": "before_disruption_half",
+      "accuracy": 0.8667,
+      "macro_f1": 0.8095,
+      "start_mae_minutes": 57.6155,
+      "duration_mae_minutes": 68.9679,
+      "ece": 0.1738,
+      "brier_score": 0.2897,
+      "sample_count": 15
+    },
+    "after": {
+      "model_name": "after_disruption_half",
+      "accuracy": 0.6875,
+      "macro_f1": 0.619,
+      "start_mae_minutes": 67.6082,
+      "duration_mae_minutes": 85.7559,
+      "ece": 0.3236,
+      "brier_score": 0.6121,
+      "sample_count": 16
+    }
+  },
+  "few_shot_curve": [
+    {
+      "adaptation_days": 1,
+      "general_accuracy": 0.7358,
+      "personalized_accuracy": 0.7358,
+      "general_macro_f1": 0.507,
+      "personalized_macro_f1": 0.5079,
+      "personalized_start_mae": 64.8483
+    },
+    {
+      "adaptation_days": 3,
+      "general_accuracy": 0.7358,
+      "personalized_accuracy": 0.7358,
+      "general_macro_f1": 0.507,
+      "personalized_macro_f1": 0.507,
+      "personalized_start_mae": 64.0535
+    },
+    {
+      "adaptation_days": 7,
+      "general_accuracy": 0.7358,
+      "personalized_accuracy": 0.717,
+      "general_macro_f1": 0.507,
+      "personalized_macro_f1": 0.4912,
+      "personalized_start_mae": 64.706
+    },
+    {
+      "adaptation_days": 14,
+      "general_accuracy": 0.7358,
+      "personalized_accuracy": 0.7358,
+      "general_macro_f1": 0.507,
+      "personalized_macro_f1": 0.507,
+      "personalized_start_mae": 63.7943
+    }
+  ]
+}

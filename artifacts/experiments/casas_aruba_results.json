@@ -1,0 +1,300 @@
+{
+  "data_source": "casas:data\\raw\\casas\\aruba.txt",
+  "event_count": 6441,
+  "vocab_size": 12,
+  "calibrated_temperature": 1.082,
+  "model_comparison": [
+    {
+      "model_name": "baseline_same_time_yesterday",
+      "accuracy": 0.3934,
+      "macro_f1": 0.1106,
+      "start_mae_minutes": 17.1681,
+      "duration_mae_minutes": 53.4452,
+      "ece": 0.1941,
+      "brier_score": 0.8577,
+      "sample_count": 966
+    },
+    {
+      "model_name": "baseline_time_slot_mode",
+      "accuracy": 0.4327,
+      "macro_f1": 0.1641,
+      "start_mae_minutes": 16.9334,
+      "duration_mae_minutes": 28.6923,
+      "ece": 0.0857,
+      "brier_score": 0.7069,
+      "sample_count": 966
+    },
+    {
+      "model_name": "lstm",
+      "accuracy": 0.5818,
+      "macro_f1": 0.3666,
+      "start_mae_minutes": 14.1163,
+      "duration_mae_minutes": 26.2114,
+      "ece": 0.0587,
+      "brier_score": 0.5504,
+      "sample_count": 966
+    },
+    {
+      "model_name": "gru",
+      "accuracy": 0.587,
+      "macro_f1": 0.3833,
+      "start_mae_minutes": 14.0415,
+      "duration_mae_minutes": 26.2653,
+      "ece": 0.0624,
+      "brier_score": 0.5534,
+      "sample_count": 966
+    },
+    {
+      "model_name": "tcn",
+      "accuracy": 0.5911,
+      "macro_f1": 0.3637,
+      "start_mae_minutes": 13.6768,
+      "duration_mae_minutes": 25.2695,
+      "ece": 0.0425,
+      "brier_score": 0.5301,
+      "sample_count": 966
+    },
+    {
+      "model_name": "transformer",
+      "accuracy": 0.6035,
+      "macro_f1": 0.3838,
+      "start_mae_minutes": 14.0731,
+      "duration_mae_minutes": 25.9995,
+      "ece": 0.0629,
+      "brier_score": 0.5343,
+      "sample_count": 966
+    },
+    {
+      "model_name": "three_clock",
+      "accuracy": 0.5818,
+      "macro_f1": 0.3832,
+      "start_mae_minutes": 14.0156,
+      "duration_mae_minutes": 25.3865,
+      "ece": 0.0791,
+      "brier_score": 0.5342,
+      "sample_count": 966
+    }
+  ],
+  "three_clock_ablation": [
+    {
+      "model_name": "ablation_hourly_only",
+      "accuracy": 0.5714,
+      "macro_f1": 0.355,
+      "start_mae_minutes": 14.2203,
+      "duration_mae_minutes": 25.7268,
+      "ece": 0.0624,
+      "brier_score": 0.5461,
+      "sample_count": 966
+    },
+    {
+      "model_name": "ablation_daily_only",
+      "accuracy": 0.4286,
+      "macro_f1": 0.1416,
+      "start_mae_minutes": 17.5323,
+      "duration_mae_minutes": 28.2573,
+      "ece": 0.0343,
+      "brier_score": 0.6783,
+      "sample_count": 966
+    },
+    {
+      "model_name": "ablation_weekly_only",
+      "accuracy": 0.4534,
+      "macro_f1": 0.142,
+      "start_mae_minutes": 17.3764,
+      "duration_mae_minutes": 28.0441,
+      "ece": 0.0933,
+      "brier_score": 0.6906,
+      "sample_count": 966
+    },
+    {
+      "model_name": "ablation_hourly_daily",
+      "accuracy": 0.589,
+      "macro_f1": 0.3916,
+      "start_mae_minutes": 14.0397,
+      "duration_mae_minutes": 25.47,
+      "ece": 0.0697,
+      "brier_score": 0.5407,
+      "sample_count": 966
+    },
+    {
+      "model_name": "ablation_hourly_weekly",
+      "accuracy": 0.5807,
+      "macro_f1": 0.3719,
+      "start_mae_minutes": 14.2799,
+      "duration_mae_minutes": 25.5075,
+      "ece": 0.058,
+      "brier_score": 0.5462,
+      "sample_count": 966
+    },
+    {
+      "model_name": "ablation_daily_weekly",
+      "accuracy": 0.4493,
+      "macro_f1": 0.1358,
+      "start_mae_minutes": 17.3171,
+      "duration_mae_minutes": 27.9333,
+      "ece": 0.0723,
+      "brier_score": 0.6814,
+      "sample_count": 966
+    },
+    {
+      "model_name": "ablation_full_three_clock",
+      "accuracy": 0.5963,
+      "macro_f1": 0.3968,
+      "start_mae_minutes": 14.2621,
+      "duration_mae_minutes": 25.4027,
+      "ece": 0.0475,
+      "brier_score": 0.5317,
+      "sample_count": 966
+    }
+  ],
+  "selective_risk_coverage": [
+    {
+      "threshold": 0.3,
+      "coverage": 0.9886,
+      "selective_accuracy": 0.6084,
+      "abstained_fraction": 0.0114
+    },
+    {
+      "threshold": 0.4,
+      "coverage": 0.9006,
+      "selective_accuracy": 0.6368,
+      "abstained_fraction": 0.0994
+    },
+    {
+      "threshold": 0.5,
+      "coverage": 0.7236,
+      "selective_accuracy": 0.6767,
+      "abstained_fraction": 0.2764
+    },
+    {
+      "threshold": 0.6,
+      "coverage": 0.5,
+      "selective_accuracy": 0.7164,
+      "abstained_fraction": 0.5
+    },
+    {
+      "threshold": 0.7,
+      "coverage": 0.3323,
+      "selective_accuracy": 0.7944,
+      "abstained_fraction": 0.6677
+    },
+    {
+      "threshold": 0.8,
+      "coverage": 0.2298,
+      "selective_accuracy": 0.8739,
+      "abstained_fraction": 0.7702
+    }
+  ],
+  "missing_data_experiment": [
+    {
+      "model_name": "missing_0pct",
+      "accuracy": 0.6035,
+      "macro_f1": 0.4087,
+      "start_mae_minutes": 13.6437,
+      "duration_mae_minutes": 24.35,
+      "ece": 0.0557,
+      "brier_score": 0.5275,
+      "sample_count": 966,
+      "dropout_rate": 0.0,
+      "mean_trust_adjusted_confidence": 0.6322
+    },
+    {
+      "model_name": "missing_25pct",
+      "accuracy": 0.5932,
+      "macro_f1": 0.39,
+      "start_mae_minutes": 13.4776,
+      "duration_mae_minutes": 24.5127,
+      "ece": 0.0488,
+      "brier_score": 0.5349,
+      "sample_count": 966,
+      "dropout_rate": 0.25,
+      "mean_trust_adjusted_confidence": 0.5496
+    },
+    {
+      "model_name": "missing_50pct",
+      "accuracy": 0.5818,
+      "macro_f1": 0.3754,
+      "start_mae_minutes": 13.3841,
+      "duration_mae_minutes": 24.7767,
+      "ece": 0.0584,
+      "brier_score": 0.5458,
+      "sample_count": 966,
+      "dropout_rate": 0.5,
+      "mean_trust_adjusted_confidence": 0.4661
+    }
+  ],
+  "drift_status": "one_day_exception",
+  "drift_points_count": 206,
+  "routine_recovery_error": {
+    "mean_recovery_timing_mae_minutes": 284.57,
+    "evaluated_events": 89
+  },
+  "prediction_update_latency": {
+    "mean_update_latency_ms": 416.19,
+    "max_update_latency_ms": 483.5,
+    "triggers_evaluated": 3
+  },
+  "unknown_activity_detection": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "support_true_unknown": 20,
+    "held_out_class": "Bed_to_Toilet"
+  },
+  "disruption_split_comparison": {
+    "before": {
+      "model_name": "before_disruption_half",
+      "accuracy": 0.5602,
+      "macro_f1": 0.3705,
+      "start_mae_minutes": 12.8278,
+      "duration_mae_minutes": 25.8385,
+      "ece": 0.0671,
+      "brier_score": 0.5606,
+      "sample_count": 482
+    },
+    "after": {
+      "model_name": "after_disruption_half",
+      "accuracy": 0.646,
+      "macro_f1": 0.5522,
+      "start_mae_minutes": 14.4678,
+      "duration_mae_minutes": 22.7107,
+      "ece": 0.0722,
+      "brier_score": 0.4952,
+      "sample_count": 483
+    }
+  },
+  "few_shot_curve": [
+    {
+      "adaptation_days": 1,
+      "general_accuracy": 0.2689,
+      "personalized_accuracy": 0.2739,
+      "general_macro_f1": 0.1728,
+      "personalized_macro_f1": 0.1751,
+      "personalized_start_mae": 17.0619
+    },
+    {
+      "adaptation_days": 3,
+      "general_accuracy": 0.2689,
+      "personalized_accuracy": 0.2814,
+      "general_macro_f1": 0.1728,
+      "personalized_macro_f1": 0.1876,
+      "personalized_start_mae": 18.0994
+    },
+    {
+      "adaptation_days": 7,
+      "general_accuracy": 0.2689,
+      "personalized_accuracy": 0.4224,
+      "general_macro_f1": 0.1728,
+      "personalized_macro_f1": 0.2637,
+      "personalized_start_mae": 18.4599
+    },
+    {
+      "adaptation_days": 14,
+      "general_accuracy": 0.2689,
+      "personalized_accuracy": 0.4789,
+      "general_macro_f1": 0.1728,
+      "personalized_macro_f1": 0.3377,
+      "personalized_start_mae": 17.2239
+    }
+  ]
+}
