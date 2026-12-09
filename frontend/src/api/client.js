@@ -1,5 +1,14 @@
 const BASE = "/api";
-const FALLBACK_API = "http://127.0.0.1:8000/api";
+
+function getFallbackApi() {
+  if (typeof window === "undefined") return "http://127.0.0.1:8000/api";
+  const proto = window.location.protocol === "https:" ? "https:" : "http:";
+  const host =
+    window.location.protocol === "file:" || !window.location.hostname
+      ? "127.0.0.1"
+      : window.location.hostname;
+  return `${proto}//${host}:8000/api`;
+}
 
 async function doFetch(base, path, options) {
   return fetch(`${base}${path}`, {
@@ -9,21 +18,38 @@ async function doFetch(base, path, options) {
 }
 
 async function req(path, options = {}) {
+  const isFileOrigin = typeof window !== "undefined" && window.location.protocol === "file:";
+  const isPort8000 = typeof window !== "undefined" && window.location.port === "8000";
+  const fallbackBase = getFallbackApi();
+
   let res;
   try {
-    res = await doFetch(BASE, path, options);
-  } catch {
-    res = await doFetch(FALLBACK_API, path, options);
+    res = isFileOrigin ? await doFetch(fallbackBase, path, options) : await doFetch(BASE, path, options);
+  } catch (primaryErr) {
+    if (!isFileOrigin && !isPort8000) {
+      try {
+        res = await doFetch(fallbackBase, path, options);
+      } catch {
+        throw new Error(
+          `Cannot reach ChronoSelf backend at ${fallbackBase}. Start the server with run_project.ps1 (or uvicorn on port 8000) and open http://127.0.0.1:8000/app/.`
+        );
+      }
+    } else {
+      throw new Error(
+        `Cannot reach ChronoSelf backend (${primaryErr?.message || "network error"}). Ensure the FastAPI server is running on port 8000.`
+      );
+    }
   }
 
   const ct = res.headers.get("content-type") || "";
-  if (
-    res.status === 404 &&
-    !ct.includes("application/json") &&
-    typeof window !== "undefined" &&
-    window.location.port !== "8000"
-  ) {
-    res = await doFetch(FALLBACK_API, path, options);
+  if (res.status === 404 && !ct.includes("application/json") && !isPort8000) {
+    try {
+      res = await doFetch(fallbackBase, path, options);
+    } catch {
+      throw new Error(
+        `Static page found without ChronoSelf API (/api returned 404 and ${fallbackBase} is offline). Run run_project.ps1 and open http://127.0.0.1:8000/app/.`
+      );
+    }
   }
 
   if (!res.ok) {
